@@ -1,0 +1,50 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "name": "Mother Ryzen",
+      "price": 50000,
+      "categoryId": 1
+    },
+    {
+      "id": 2,
+      "name": "Mother Intel",
+      "price": 60000,
+      "categoryId": 1
+    },
+    {
+      "id": 3,
+      "name": "Teclado HP",
+      "price": 75000,
+      "categoryId": 2
+    },
+    {
+      "id": 4,
+      "name": "iPad",
+      "price": 800000,
+      "categoryId": 1
+    },
+    {
+      "id": 7,
+      "name": "Parlantes",
+      "price": 9000,
+      "categoryId": 2
+    },
+    {
+      "id": 8,
+      "name": "Mouse Inalámbrico",
+      "price": 30000,
+      "categoryId": 2
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "Computacion"
+    },
+    {
+      "id": 2,
+      "name": "Perifericos"
+    }
+  ]
+}
