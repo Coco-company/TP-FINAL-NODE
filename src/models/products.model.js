@@ -1,90 +1,78 @@
-import { readFile, writeFile } from 'fs/promises';
-import path from 'path';
+import { readCatalog, writeCatalog } from './catalog.js';  //Funciones auxiliares?
+//import { getHighId } from "../../src/auxiliares.js"; //mod func auxiliar
+import { collection, addDoc, getDoc, getDocs, doc, updateDoc, setDoc, deleteDoc } from 'firebase/firestore';
+import { db } from "../config/firebase.js"
+import { snapshot } from 'node:test';
 
-const dataURL = new URL("../../data/catalog.json", import.meta.url);
-
-export const readCatalog = async () => {
-    const catalogJSON = await readFile(dataURL, "utf-8");   //llamo datos
-    //const catalog = JSON.parse(catalogJSON);                //Parseo
-    //return catalog;                                         //Devuelvo
-    return JSON.parse(catalogJSON);                //Parseo y devolucion
-};
-
-//Func AUX: Escribe el catalogo
-const writeCatalog = async (catalog) => {
-    const catalogJSON = JSON.stringify(catalog, null, 2);
-    await writeFile(dataURL, catalogJSON, "utf-8");
-};
-
-//Func AUX: Obtiene el id mas alto del catalogo
-const getHighId = async () => { // Eliminar durante impl de BD
-    const { products } = await readCatalog();
-    let idMax = 0;
-
-    for (const product of products) {
-        idMax = product.id > idMax ? product.id : idMax;
-    }
-   
-    //* --Breve y Mejor--
-    //* idMax = Math.max(0, ...products.map(p => p.id)) +1;
-    return idMax+1;
-}
+const productsCollection = collection(db, "products");
 
 export const findAll = async (categoryId) => {
-    const { products } = await readCatalog();
+    //const { products } = await readCatalog();
     
+    const productsSnapshot = await getDocs(productsCollection);
+    const products = productsSnapshot.docs.map(doc => ({id: doc.id, ...doc.data()}));
+
     if(!categoryId){    //no entriendo la utilidad de categoryId
         return products; //No esta (Convertido a string)
     }
+
+    return products.filter((prod) => prod.categoryId === parseInt(categoryId));
 }
 
 export const findById = async (id) => {
-    const { products } = await readCatalog();
-    
-    return products.find((product) => product.id === parseInt(id));
+
+    const docRef = doc(productsCollection, id);
+    const docSnap = await getDoc(docRef);
+
+    if(!docSnap.exists()) { return null; };
+
+    return {id: docSnap.id, ...docSnap.data() };
 };
 
 // Guardar producto en el JSON
 export const create = async( {name, price, categoryId} ) => {
-    
-    const catalog = await readCatalog();
-    const newProduct = {
-        id: await getHighId(),
+
+    const productRef = await addDoc(productsCollection,{
         name,
         price,
-        categoryId,
-    };
-    catalog.products.push(newProduct);
-    await writeCatalog(catalog);
-    return newProduct;
+        categoryId
+    });
+
+    return { id: productRef.id, name, price, categoryId };
 };
 
-export const update = async (id, {name, price, categoryId}) => {
-    const catalog = await readCatalog();
-    const product = catalog.products.find((prod) => prod.id === parseInt(id));
-    if (!product) return null;
+export const update = async (id, { name, price, categoryId }) => {
     
-    // Editamos el producto en memoria
-    product.name = name;
-    product.price = price;
-    product.categoryId = categoryId;
+    const docRef = doc(productsCollection, id);
+    const docSnap = await getDoc(docRef);
+
+    if(!docSnap.exists()) { return null; };
     
-    await writeCatalog(catalog); // Reescribo el catalogo 
-    return product;
+    //opc PATCH
+    //await setDoc(docRef, { name, price, categoryId }, { merge: true });
+    
+    //opc PUT
+    await updateDoc(docRef, { name, price, categoryId });
+
+    return { id: docSnap.id, name, price, categoryId };
 }
 
 // Metodo Eliminar producto x ID
 export const remove = async (id) => {
-    const catalog = await readCatalog();
+    // const catalog = await readCatalog();
+    // const index = catalog.products.findIndex((prod) => prod.id === parseInt(id));
+    // if (index === -1) return null;
+    // const [removedProduct] = catalog.products.splice(index, 1);
+    // await writeCatalog(catalog);    //reescribo archivo
+    // return removedProduct;
 
-    const index = catalog.products.findIndex((prod) => prod.id === parseInt(id));
+    const docRef = doc(productsCollection, id);
+    const docSnap = await getDoc(docRef);
     
-    if (index === -1) return null;
+    if(!docSnap.exists()) { return null; };
 
-    const [removedProduct] = catalog.products.splice(index, 1);
+    await deleteDoc(docRef);
 
-    await writeCatalog(catalog);    //reescribo archivo
-
-    return removedProduct;
+    return { id: docSnap.id, ...docSnap.data() }
 
 };

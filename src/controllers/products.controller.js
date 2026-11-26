@@ -11,26 +11,44 @@ export const getProducts = async (req, res) => {
 }
 
 export const getProductsById = async (req, res) => {
-    const productId = parseInt(req.params.id);
+    try{
+        const productId = req.params.id;
+        const product = await productModel.findById(productId);
 
-    if (isNaN(productId)){
-        return res.status(400).json({ error: 'Id de producto no valido'});
+        if(!product){
+            res.status(404).json({ message: 'Producto no encontrado'});
+        }
+
+        res.json(product);
+        
+    } catch(error){
+        console.error(error);
+        return res.status(500).json({ error: 'Error al obtener el producto'}); //?
     }
-    
-    const product = await productModel.findById(productId);
-
-    if(!product){
-        res.status(404).json({ message: 'Producto no encontrado'});
-    }else{
-        res.status(200).json(product);
-   }
 };
 
 export const createProduct = async (req, res) => {
-    const { name, price, categoryId } = req.body ?? {};     // ?? -> operador de fusión nula
-    const newProduct = await productModel.create({ name, price, categoryId });
-    res.status(201).json(newProduct);
-}
+    try {
+        const { name, price, categoryId } = req.body ?? {};     // ?? -> operador de fusión nula
+    
+        if (
+            !name || 
+            price === undefined || 
+            price < 0 ||
+            categoryId === undefined ||
+            categoryId < 0
+        ) {
+            return res.status(422).json({ error: "Faltan datos del producto" });
+        }
+    
+        const newProduct = await productModel.create({ name, price, categoryId });
+        
+        res.status(201).json(newProduct);
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: 'Error al crear el producto'});
+    }
+};
 
 export const deleteProduct = async (req, res) => {
     const {id} = req.params;    //Id a eliminar
