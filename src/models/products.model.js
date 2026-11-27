@@ -59,12 +59,6 @@ export const update = async (id, { name, price, categoryId }) => {
 
 // Metodo Eliminar producto x ID
 export const remove = async (id) => {
-    // const catalog = await readCatalog();
-    // const index = catalog.products.findIndex((prod) => prod.id === parseInt(id));
-    // if (index === -1) return null;
-    // const [removedProduct] = catalog.products.splice(index, 1);
-    // await writeCatalog(catalog);    //reescribo archivo
-    // return removedProduct;
 
     const docRef = doc(productsCollection, id);
     const docSnap = await getDoc(docRef);

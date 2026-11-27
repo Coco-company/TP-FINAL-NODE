@@ -14,4 +14,3 @@ export const writeCatalog = async (catalog) => {
     const catalogJSON = JSON.stringify(catalog, null, 2);
     await writeFile(dataURL, catalogJSON, "utf-8");
 };
-

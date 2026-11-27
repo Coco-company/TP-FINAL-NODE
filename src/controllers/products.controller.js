@@ -1,14 +1,19 @@
+import { getDocsFromServer } from 'firebase/firestore';
 import * as productModel from '../models/products.model.js'
 
 export const getProducts = async (req, res) => {
-    //res.status(200).json(productsService.getAllProducts());
-    const categoryId = req.query.categoryId; // ???
-    // const reqQuery = await req.query; //
-
-    const filteredProducts = await productModel.findAll(categoryId);
-    
-    res.json(filteredProducts);
-}
+    try {
+        const categoryId = req.query.categoryId; // ???
+        
+        const filteredProducts = await productModel.findAll(categoryId);
+            
+        //res.status(200).json(productsService.getAllProducts());
+        res.json(filteredProducts);
+    } catch (error){
+        console.log(error);
+        return res.status(500).json({ error: 'Error al obtener los productos'}); //?
+    }
+};
 
 export const getProductsById = async (req, res) => {
     try{
