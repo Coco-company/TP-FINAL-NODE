@@ -1,19 +1,15 @@
-import { readCatalog, writeCatalog } from './catalog.js';  //Funciones auxiliares?
-//import { getHighId } from "../../src/auxiliares.js"; //mod func auxiliar
-import { collection, addDoc, getDoc, getDocs, doc, updateDoc, setDoc, deleteDoc } from 'firebase/firestore';
+import { collection, addDoc, getDoc, getDocs, doc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { db } from "../config/firebase.js"
-import { snapshot } from 'node:test';
 
 const productsCollection = collection(db, "products");
 
 export const findAll = async (categoryId) => {
-    //const { products } = await readCatalog();
     
     const productsSnapshot = await getDocs(productsCollection);
     const products = productsSnapshot.docs.map(doc => ({id: doc.id, ...doc.data()}));
 
-    if(!categoryId){    //no entriendo la utilidad de categoryId
-        return products; //No esta (Convertido a string)
+    if(!categoryId){        //no entrendo la utilidad de categoryId
+        return products;    // No esta (Convertido a string)
     }
 
     return products.filter((prod) => prod.categoryId === parseInt(categoryId));
@@ -32,11 +28,7 @@ export const findById = async (id) => {
 // Guardar producto en el JSON
 export const create = async( {name, price, categoryId} ) => {
 
-    const productRef = await addDoc(productsCollection,{
-        name,
-        price,
-        categoryId
-    });
+    const productRef = await addDoc(productsCollection,{ name, price, categoryId });
 
     return { id: productRef.id, name, price, categoryId };
 };
@@ -48,10 +40,6 @@ export const update = async (id, { name, price, categoryId }) => {
 
     if(!docSnap.exists()) { return null; };
     
-    //opc PATCH
-    //await setDoc(docRef, { name, price, categoryId }, { merge: true });
-    
-    //opc PUT
     await updateDoc(docRef, { name, price, categoryId });
 
     return { id: docSnap.id, name, price, categoryId };
@@ -68,5 +56,4 @@ export const remove = async (id) => {
     await deleteDoc(docRef);
 
     return { id: docSnap.id, ...docSnap.data() }
-
 };

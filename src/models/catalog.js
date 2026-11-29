@@ -4,8 +4,6 @@ const dataURL = new URL("../../data/catalog.json", import.meta.url);
 
 export const readCatalog = async () => {
     const catalogJSON = await readFile(dataURL, "utf-8");   //llamo datos
-    //const catalog = JSON.parse(catalogJSON);                //Parseo
-    //return catalog;                                         //Devuelvo
     return JSON.parse(catalogJSON);                //Parseo y devolucion
 };
 

@@ -1,4 +1,3 @@
-import { type } from "node:os";
 import { create, findByEmail } from "../models/users.model.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
@@ -10,11 +9,7 @@ export const register = async (req, res) => {
     // (Reemplaza al body parser)
 
     // Para validación se puede utilizar "Express-validato" ó "zod"
-    if(typeof email !=="string" ||
-        !email.trim() ||
-        typeof password !=="string" ||
-        !password
-     ){
+    if( typeof email !== "string" || !email.trim() || typeof password !== "string" || !password ){
         if (password.length < 6 ){
             return res.status(400).send("Password muy corta, por favor mayor a 6 caracteres.");    
         }
@@ -31,7 +26,7 @@ export const register = async (req, res) => {
     const user = await create({ email, password: hashedPassword } );
 
     res.status(201).send({ id: user.id, email: user.email });
-    // Nunca voy a retornar el pass al usuario
+    // Nunca retornar el pass al usuario
 }
 
 //---------------------------------------------------------

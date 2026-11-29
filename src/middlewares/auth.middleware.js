@@ -17,6 +17,6 @@ export const autenticate = (req, res, next) => {
         req.user = decoded;
         next(); // Damos continuidad desde el middleware
     } catch (error) {
-        return res.status(401).send("No autorizado Fallo de verificación");
+        return res.status(403).send("No autorizado Fallo de verificación");
     }
 }

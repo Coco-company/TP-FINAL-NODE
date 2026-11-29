@@ -1,17 +1,13 @@
-import { getDocsFromServer } from 'firebase/firestore';
 import * as productModel from '../models/products.model.js'
 
 export const getProducts = async (req, res) => {
     try {
-        const categoryId = req.query.categoryId; // ???
-        
+        const categoryId = req.query.categoryId;
         const filteredProducts = await productModel.findAll(categoryId);
-            
-        //res.status(200).json(productsService.getAllProducts());
         res.json(filteredProducts);
     } catch (error){
         console.log(error);
-        return res.status(500).json({ error: 'Error al obtener los productos'}); //?
+        return res.status(500).json({ error: 'Error al obtener los productos'});
     }
 };
 
@@ -25,7 +21,6 @@ export const getProductsById = async (req, res) => {
         }
 
         res.json(product);
-        
     } catch(error){
         console.error(error);
         return res.status(500).json({ error: 'Error al obtener el producto'}); //?
@@ -34,15 +29,9 @@ export const getProductsById = async (req, res) => {
 
 export const createProduct = async (req, res) => {
     try {
-        const { name, price, categoryId } = req.body ?? {};     // ?? -> operador de fusión nula
-    
-        if (
-            !name || 
-            price === undefined || 
-            price < 0 ||
-            categoryId === undefined ||
-            categoryId < 0
-        ) {
+        const { name, price, categoryId } = req.body ?? {};
+
+        if ( !name || price === undefined || price < 0 || categoryId === undefined || categoryId < 0 ) {
             return res.status(422).json({ error: "Faltan datos del producto" });
         }
     
@@ -69,10 +58,10 @@ export const deleteProduct = async (req, res) => {
 
 export const updateProduct = async (req, res) => {
 
-    const {id} = req.params;    //Id a editar
+    const { id } = req.params;    //Id a editar
     const { name, price, categoryId } = req.body ?? {};     // ?? -> operador de fusión nula
 
-    if(!name || !price || !categoryId ){
+    if( !name || !price || !categoryId ){
         return res.status(422).json({ error: "Falta dato de producto" });
     }
     

@@ -12,4 +12,3 @@ router.delete('/:id', autenticate, deleteProduct);
 router.put('/:id', autenticate, updateProduct);
 
 export default router;
-
