@@ -1,7 +1,7 @@
 import { type } from "node:os";
 import { create, findByEmail } from "../models/users.model.js";
 import bcrypt from "bcryptjs";
-
+import jwt from "jsonwebtoken";
 
 export const register = async (req, res) => {
     const { email, password } = req.body || { }; 
@@ -54,9 +54,13 @@ export const login = async (req,res) => {
         return res.status(400).send("Contraseña inválida");
     }
 
-    res.status(201).send({ id: user.id, email: user.email });
-    // Nunca voy a retornar el pass al usuario
+    //Token de validez
+    const token = jwt.sign({ id: user.id, email: user.mail }, process.env.JWT_SECRET, { expiresIn: "1h"});
 
+ 
+
+    res.status(201).send({ token });
+    // Nunca voy a retornar el pass al usuario
 }
 
 //---------------------------------------------------------
