@@ -1,5 +1,7 @@
+import { type } from "node:os";
 import { create, findByEmail } from "../models/users.model.js";
 import bcrypt from "bcryptjs";
+
 
 export const register = async (req, res) => {
     const { email, password } = req.body || { }; 
@@ -7,11 +9,15 @@ export const register = async (req, res) => {
     // ...habilitado el middleware: app.use(express.json());
     // (Reemplaza al body parser)
 
+    // Para validación se puede utilizar "Express-validato" ó "zod"
     if(typeof email !=="string" ||
         !email.trim() ||
         typeof password !=="string" ||
         !password
      ){
+        if (password.length < 6 ){
+            return res.status(400).send("Password muy corta, por favor mayor a 6 caracteres.");    
+        }
         return res.status(400).send("Falta Email y/o Password");
     }
 
@@ -21,17 +27,39 @@ export const register = async (req, res) => {
         return res.status(400).send("Email ya registrado");
     }
 
-
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await create({ email, password: hashedPassword } );
 
-    res.status(201).send(user);
+    res.status(201).send({ id: user.id, email: user.email });
+    // Nunca voy a retornar el pass al usuario
 }
 
-export const login = (req,res) => {
-    res.send('Login route');
+//---------------------------------------------------------
+export const login = async (req,res) => {
+    const { email, password } = req.body || { }; 
+    
+    if(typeof email !== "string" || !email.trim()){
+        return res.status(400).send("Email vacío ó inválido");
+    }
+
+    const user = await findByEmail(email); // { id: user.id, ...user.data() } || null;
+
+    if( !user || typeof password !== "string" || !password ){
+        return res.status(400).send("Contraseña ó Email inválido");    
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+
+    if(!isPasswordValid) {
+        return res.status(400).send("Contraseña inválida");
+    }
+
+    res.status(201).send({ id: user.id, email: user.email });
+    // Nunca voy a retornar el pass al usuario
+
 }
 
+//---------------------------------------------------------
 export const logout = (req,res) => {
     res.send('Logout route');
 }

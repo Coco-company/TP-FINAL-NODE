@@ -16,6 +16,6 @@ export const create = async ({ email, password }) => {
     const userRef = await addDoc(usersCollection,{ email, password });
 
     // Tomo el Id del resultado de "addDoc"
-    return { id: userRef.id, email }  // Nunca voy a retornar el pass
+    return { id: userRef.id, email, password } // Nunca voy a retornar el pass al usuario
 };
 
