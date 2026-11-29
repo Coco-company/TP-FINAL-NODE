@@ -54,16 +54,9 @@ export const login = async (req,res) => {
         return res.status(400).send("Contraseña inválida");
     }
 
-    //Token de validez
+    //Token de validez "FIRMA"
     const token = jwt.sign({ id: user.id, email: user.mail }, process.env.JWT_SECRET, { expiresIn: "1h"});
-
- 
 
     res.status(201).send({ token });
     // Nunca voy a retornar el pass al usuario
-}
-
-//---------------------------------------------------------
-export const logout = (req,res) => {
-    res.send('Logout route');
 }
