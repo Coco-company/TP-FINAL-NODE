@@ -2,8 +2,8 @@
 ### En el marco del programa Talento Tech BA
 ## Profesor: Jean Paul, Ferreira
 ## Tutora: Sofia Victoria, Tarabusi
-## Alumno: Viacava, Guillermo
-## Comisión: 26226
+### Alumno: Viacava, Guillermo
+### Comisión: 26226
 
 ## Requerimientos del Proyecto (Resumen)
 

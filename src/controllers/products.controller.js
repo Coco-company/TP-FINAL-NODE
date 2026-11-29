@@ -1,9 +1,9 @@
-import * as productModel from '../models/products.model.js'
+import * as productService from '../services/product.service.js'
 
 export const getProducts = async (req, res) => {
     try {
         const categoryId = req.query.categoryId;
-        const filteredProducts = await productModel.findAll(categoryId);
+        const filteredProducts = await productService.listProducts(categoryId);
         res.json(filteredProducts);
     } catch (error){
         console.log(error);
@@ -14,7 +14,7 @@ export const getProducts = async (req, res) => {
 export const getProductsById = async (req, res) => {
     try{
         const productId = req.params.id;
-        const product = await productModel.findById(productId);
+        const product = await productService.listProductById(productId);
 
         if(!product){
             return res.status(404).json({ message: 'Producto no encontrado'});
@@ -35,25 +35,13 @@ export const createProduct = async (req, res) => {
             return res.status(422).json({ error: "Faltan datos del producto" });
         }
     
-        const newProduct = await productModel.create({ name, price, categoryId });
+        const newProduct = await productService.addProduct({ name, price, categoryId });
         
         res.status(201).json(newProduct);
     } catch (error) {
         console.error(error);
         return res.status(500).json({ error: 'Error al crear el producto'});
     }
-};
-
-export const deleteProduct = async (req, res) => {
-    const {id} = req.params;    //Id a eliminar
-    
-    const removedProduct = await productModel.remove(id);
-
-    if(!removedProduct){
-        return res.status(404).json({ error: "Producto no encontrado" });
-    }
-
-    res.json(removedProduct);
 };
 
 export const updateProduct = async (req, res) => {
@@ -65,7 +53,7 @@ export const updateProduct = async (req, res) => {
         return res.status(422).json({ error: "Falta dato de producto" });
     }
     
-    const updatedProduct = await productModel.update(id, { name, price, categoryId });
+    const updatedProduct = await productService.chageProduct(id, { name, price, categoryId });
     
     if (!updatedProduct){
         return res.status(404).json({ error: "Producto no encontrado" });
@@ -74,4 +62,14 @@ export const updateProduct = async (req, res) => {
     res.json(updatedProduct);
 };
 
+export const deleteProduct = async (req, res) => {
+    const {id} = req.params;    //Id a eliminar
+    
+    const removedProduct = await productService.erasePoduct(id);
 
+    if(!removedProduct){
+        return res.status(404).json({ error: "Producto no encontrado" });
+    }
+
+    res.json(removedProduct);
+};
