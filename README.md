@@ -10,10 +10,15 @@
 Requerimiento #1:   Configuraciones Iniciales: index.js etc
 
 Requerimiento #2:   Instalación de dependencias necesarias
+```shell
                     npm i express cors dotenv firebase jsonwebtoken bcryptjs
+```
 
 Requerimiento #3:   Configuración del servidor express, cors, parsers,
-                    middlewares y variables de entorno.
+                    middlewares y variables de entorno*.
+
+                    *Crear cuenta en Firebase y completar un .env acorde al .env.example
+
 
 Requerimiento #4:   Capas de Rutas y login:
     
@@ -38,9 +43,11 @@ Requerimiento #7:   Proteger las rutas
 ## Inicio
 
 ### Para desarrollo
+```shell
 npm run dev 
+```
 
 ### Para producción
+```shell
 npm run start
-
-     
+```

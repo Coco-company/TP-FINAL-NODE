@@ -17,10 +17,10 @@ export const getProductsById = async (req, res) => {
         const product = await productModel.findById(productId);
 
         if(!product){
-            res.status(404).json({ message: 'Producto no encontrado'});
+            return res.status(404).json({ message: 'Producto no encontrado'});
         }
 
-        res.json(product);
+        return res.json(product);
     } catch(error){
         console.error(error);
         return res.status(500).json({ error: 'Error al obtener el producto'}); //?
